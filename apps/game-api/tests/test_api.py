@@ -122,6 +122,13 @@ def test_active_quest_shows_current_step_without_answers(client, parent_a):
     assert child_quests(client, ch)["welcome-to-city"]["current"] is None
 
 
+def test_visit_step_reports_its_target_location(client, parent_a):
+    ch = play_as(client, parent_a, add_child(client, parent_a, nickname="Maya Ross", age=6)["id"])
+    complete_welcome_partial = client.post("/api/v1/child/quests/welcome-to-city/accept", headers=ch)
+    assert complete_welcome_partial.status_code == 201
+    assert child_quests(client, ch)["welcome-to-city"]["current"]["target"] == "library"
+
+
 def test_answer_quest_with_hints_wrong_answers_and_mastery(client, parent_a):
     ch = play_as(client, parent_a, add_child(client, parent_a, nickname="Noor Ali", age=6)["id"])
     client.post("/api/v1/child/quests/count-the-apples/accept", headers=ch)

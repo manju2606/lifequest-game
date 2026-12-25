@@ -51,7 +51,7 @@ def _current_view(quest: Quest, row: QuestProgress) -> dict:
     """What the child is asked to do now. The correct answer is never included."""
     stage = quest.stages[row.stage_index]
     view = {"stage_id": stage.id, "type": stage.type, "prompt": stage.prompt, "question": None,
-            "collected": 0, "needed": None}
+            "collected": 0, "needed": None, "target": stage.target if stage.type == "visit" else None}
     if stage.type == "answer":
         view["question"] = {"prompt": stage.question.prompt, "options": stage.question.options}
     if stage.type == "collect":

@@ -99,6 +99,8 @@ a { color: var(--brand); }
 .hud > * { pointer-events: auto; }
 .hud-player, .hud-time { background: rgba(255, 255, 255, 0.92); border-radius: 14px; padding: 0.4rem 0.8rem; display: flex; flex-direction: column; }
 .hud-time { font-weight: 800; }
+.hud-guide { display: flex; align-items: center; gap: 0.5rem; background: #fff7d6; border: 2px solid #f2c94c; border-radius: 14px; padding: 0.4rem 0.8rem; }
+.guide-arrow { display: inline-block; font-size: 1.4rem; line-height: 1; color: var(--brand); transition: transform 0.2s linear; }
 .hud-buttons { margin-left: auto; display: flex; gap: 0.4rem; flex-wrap: wrap; }
 .chip-btn { background: rgba(255, 255, 255, 0.94); min-height: 40px; }
 .chip-btn:hover { border-color: var(--brand); }

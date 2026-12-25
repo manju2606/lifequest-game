@@ -98,6 +98,28 @@ export default function PlayPage() {
   }, [me, locked, handleAuthError]);
 
   const activeQuests = quests.filter((q) => q.status === "ACTIVE");
+  const visitingQuest = activeQuests.find((q) => q.current?.type === "visit") ?? null;
+  const targetLocation = visitingQuest?.current?.target
+    ? locations.find((l) => l.id === visitingQuest.current?.target) ?? null
+    : null;
+
+  // Distance and direction to the current visit target, refreshed while playing.
+  const [guide, setGuide] = useState<{ name: string; metres: number; angle: number } | null>(null);
+  useEffect(() => {
+    if (!targetLocation) { setGuide(null); return; }
+    const timer = window.setInterval(() => {
+      const pose = sceneRef.current?.pose();
+      if (!pose) return;
+      const dx = targetLocation.x - pose.x;
+      const dz = targetLocation.z - pose.z;
+      // Forward vector is (-sin yaw, -cos yaw); the angle is measured clockwise from forward.
+      const forwardX = -Math.sin(pose.yaw);
+      const forwardZ = -Math.cos(pose.yaw);
+      const angle = Math.atan2(forwardX * dz - forwardZ * dx, forwardX * dx + forwardZ * dz) * (180 / Math.PI);
+      setGuide({ name: targetLocation.name, metres: Math.round(Math.hypot(dx, dz)), angle });
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [targetLocation?.id]);
 
   async function act(questId: string, action: Record<string, unknown>): Promise<Outcome | null> {
     try {
@@ -136,6 +158,10 @@ export default function PlayPage() {
     const visiting = activeQuests.find((q) => q.current?.type === "visit");
     if (visiting) {
       void act(visiting.id, { type: "visit", location: nearby.id });
+      return;
+    }
+    if (visitingQuest) {
+      notify(`${nearby.name} is not the next step. Follow the guide to ${targetLocation?.name ?? "the next place"}.`);
       return;
     }
     notify(`${nearby.name}: ${nearby.description}`);
@@ -208,6 +234,12 @@ export default function PlayPage() {
         <div className="hud-time" aria-live="polite">
           {timeLeftMinutes === null ? "" : `${timeLeftMinutes} min left today`}
         </div>
+        {guide && (
+          <div className="hud-guide" aria-live="polite" data-testid="next-step">
+            <span className="guide-arrow" style={{ transform: `rotate(${guide.angle}deg)` }} aria-hidden="true">▲</span>
+            <span><strong>Next: {guide.name}</strong><br /><span className="small">{guide.metres} m away</span></span>
+          </div>
+        )}
         <nav className="hud-buttons" aria-label="Game menu">
           <button className="chip-btn" onClick={() => setPanel("quests")}>Quests</button>
           <button className="chip-btn" onClick={() => setPanel("achievements")}>Badges</button>

@@ -49,6 +49,7 @@ export interface CurrentStep {
   question: { prompt: string; options: string[] } | null;
   collected: number;
   needed: number | null;
+  target: string | null;
 }
 
 export interface QuestState {

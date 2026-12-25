@@ -49,6 +49,7 @@ export class CityScene {
   private pickups: { mesh: THREE.Mesh; baseY: number }[] = [];
   private portals: THREE.Mesh[] = [];
   private locations: Location[] = [];
+  private blockers: { x: number; z: number }[] = [];
   private yaw = 0;
   private velocityY = 0;
   private onGround = true;
@@ -79,11 +80,20 @@ export class CityScene {
     this.resizeObserver.observe(container);
     window.addEventListener("keydown", this.keyDown);
     window.addEventListener("keyup", this.keyUp);
+    if (import.meta.env.DEV) {
+      // Development only: lets tests place the character next to a location. Not present in production builds.
+      (window as unknown as { __lqCity?: unknown }).__lqCity = {
+        teleport: (x: number, z: number) => this.player.position.set(x, 0, z),
+        position: () => ({ x: this.player.position.x, z: this.player.position.z }),
+      };
+    }
     this.loop();
   }
 
   setLocations(locations: Location[]): void {
     this.locations = locations;
+    // Buildings are solid: the character cannot walk through them. Landmarks such as the park are open.
+    this.blockers = locations.filter((l) => l.kind === "building").map((l) => ({ x: l.x, z: l.z }));
     this.scene.children.filter((c) => c.userData.placeLabel).forEach((c) => this.scene.remove(c));
     for (const loc of locations) {
       if (loc.kind === "pickup") continue;
@@ -166,6 +176,11 @@ export class CityScene {
 
   nearbyLocation(): Location | null {
     return this.nearest;
+  }
+
+  /** Where the character is and which way it faces. Used for the quest direction guide. */
+  pose(): { x: number; z: number; yaw: number } {
+    return { x: this.player.position.x, z: this.player.position.z, yaw: this.yaw };
   }
 
   dispose(): void {
@@ -267,6 +282,7 @@ export class CityScene {
     const dirZ = -Math.cos(this.yaw);
     this.player.position.x = Math.max(-BOUND, Math.min(BOUND, this.player.position.x + dirX * forward * SPEED * dt));
     this.player.position.z = Math.max(-BOUND, Math.min(BOUND, this.player.position.z + dirZ * forward * SPEED * dt));
+    this.resolveCollisions();
     this.player.rotation.y = this.yaw;
 
     if ((this.jumpRequested || this.input.jump) && this.onGround) {
@@ -295,6 +311,22 @@ export class CityScene {
     this.portals.forEach((ring) => (ring.rotation.z += dt * 0.6));
 
     this.updateNearest();
+  }
+
+  /** Pushes the character out of any building footprint, along the shallowest side. */
+  private resolveCollisions(): void {
+    const half = 3.2; // building half-width (6 m box) plus a little margin
+    const radius = 0.45; // character radius
+    for (const b of this.blockers) {
+      const dx = this.player.position.x - b.x;
+      const dz = this.player.position.z - b.z;
+      const reach = half + radius;
+      if (Math.abs(dx) >= reach || Math.abs(dz) >= reach) continue;
+      const pushX = reach - Math.abs(dx);
+      const pushZ = reach - Math.abs(dz);
+      if (pushX < pushZ) this.player.position.x = b.x + Math.sign(dx || 1) * reach;
+      else this.player.position.z = b.z + Math.sign(dz || 1) * reach;
+    }
   }
 
   private updateNearest(): void {
