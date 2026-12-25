@@ -1,0 +1,162 @@
+{
+  "pack_id": "lifequest-core",
+  "version": "1.0.0",
+  "language": "en",
+  "worlds": [
+    {
+      "id": "central-city",
+      "name": "LifeQuest Central City",
+      "description": "The friendly hub where every adventure begins.",
+      "min_age": 5,
+      "max_age": 15
+    },
+    {
+      "id": "number-mountain",
+      "name": "Number Mountain",
+      "description": "Climb the mountain by solving number puzzles.",
+      "min_age": 5,
+      "max_age": 15
+    }
+  ],
+  "locations": [
+    {"id": "library", "name": "Library", "kind": "building", "x": -18, "z": -12, "color": "#8e6bd8", "description": "Books, quiet reading corners and story time."},
+    {"id": "school", "name": "School", "kind": "building", "x": 18, "z": -12, "color": "#f2a33a", "description": "Lessons, friends and the school garden."},
+    {"id": "park", "name": "Park", "kind": "landmark", "x": -16, "z": 18, "color": "#3fae5a", "description": "Trees, benches and a small pond."},
+    {"id": "market", "name": "Market", "kind": "building", "x": 16, "z": 18, "color": "#e4644f", "description": "Fruit stalls, bakeries and friendly shopkeepers."},
+    {"id": "science-centre", "name": "Science Centre", "kind": "building", "x": 0, "z": -28, "color": "#2fb3c9", "description": "Models, experiments and a big telescope."},
+    {"id": "number-mountain-gate", "name": "Number Mountain Gate", "kind": "portal", "x": 0, "z": 30, "color": "#7b5cff", "description": "Portal to Number Mountain.", "world_id": "number-mountain"},
+    {"id": "coin-park", "name": "Star coin", "kind": "pickup", "x": -8, "z": 6, "color": "#ffd23f", "description": "A shiny star coin.", "item": "star-coin-1"},
+    {"id": "coin-plaza", "name": "Star coin", "kind": "pickup", "x": 9, "z": -2, "color": "#ffd23f", "description": "A shiny star coin.", "item": "star-coin-2"},
+    {"id": "coin-market", "name": "Star coin", "kind": "pickup", "x": 12, "z": 10, "color": "#ffd23f", "description": "A shiny star coin.", "item": "star-coin-3"}
+  ],
+  "quests": [
+    {
+      "id": "welcome-to-city",
+      "version": 1,
+      "title": "Welcome to the City",
+      "world_id": "central-city",
+      "min_age": 5,
+      "max_age": 15,
+      "difficulty": 1,
+      "objectives": ["Visit the library", "Visit the school", "Finish at the park"],
+      "prerequisites": [],
+      "skills": [],
+      "stages": [
+        {"id": "library", "type": "visit", "prompt": "Walk to the library, the purple building near the middle.", "target": "library", "hints": ["Look for the purple building near the middle of the city.", "The library is on the left side of the plaza."]},
+        {"id": "school", "type": "visit", "prompt": "Now visit the school on the right side of the plaza.", "target": "school", "hints": ["The school is across the plaza from the library.", "Look for the orange building."]},
+        {"id": "park", "type": "visit", "prompt": "Finish your walk at the park.", "target": "park", "hints": ["The park is at the front-left, with lots of trees.", "Head towards the green area near the bottom-left."]}
+      ],
+      "rewards": {"xp": 20, "stars": 1, "achievement": "first-steps"},
+      "safety": "SAFE"
+    },
+    {
+      "id": "star-coin-hunt",
+      "version": 1,
+      "title": "The Star Coin Hunt",
+      "world_id": "central-city",
+      "min_age": 5,
+      "max_age": 8,
+      "difficulty": 1,
+      "objectives": ["Find three star coins around the city"],
+      "prerequisites": ["welcome-to-city"],
+      "skills": ["counting"],
+      "stages": [
+        {"id": "collect-coins", "type": "collect", "prompt": "Collect 3 star coins hidden around the city.", "items": ["star-coin-1", "star-coin-2", "star-coin-3"], "count": 3, "hints": ["One coin is near the park.", "Another coin is close to the market.", "The last coin is near the middle of the plaza."]}
+      ],
+      "rewards": {"xp": 25, "stars": 2, "achievement": "star-collector"},
+      "safety": "SAFE"
+    },
+    {
+      "id": "city-helper",
+      "version": 1,
+      "title": "City Helper",
+      "world_id": "central-city",
+      "min_age": 9,
+      "max_age": 15,
+      "difficulty": 2,
+      "objectives": ["Visit the market", "Visit the science centre"],
+      "prerequisites": ["welcome-to-city"],
+      "skills": [],
+      "stages": [
+        {"id": "market", "type": "visit", "prompt": "Shoppers need help. Visit the market.", "target": "market", "hints": ["The market is on the right, near the front of the city.", "Look for the red building with the awning."]},
+        {"id": "science-centre", "type": "visit", "prompt": "A scientist needs a sample. Visit the science centre at the back.", "target": "science-centre", "hints": ["The science centre is at the back, near the middle.", "Look for the blue building with a telescope."]}
+      ],
+      "rewards": {"xp": 25, "stars": 1, "achievement": "city-helper"},
+      "safety": "SAFE"
+    },
+    {
+      "id": "count-the-apples",
+      "version": 1,
+      "title": "Count the Apples",
+      "world_id": "number-mountain",
+      "min_age": 5,
+      "max_age": 7,
+      "difficulty": 1,
+      "objectives": ["Add small numbers by counting", "Count groups of objects"],
+      "prerequisites": [],
+      "skills": ["counting", "addition"],
+      "stages": [
+        {"id": "basket", "type": "answer", "prompt": "The basket has 3 apples. Mira adds 2 more. How many apples are in the basket now?",
+         "question": {"prompt": "3 apples plus 2 apples makes how many apples?", "options": ["4", "5", "6"], "correct": 1, "skill": "addition", "explain_correct": "Great! Counting on from 3: 4, 5. There are 5 apples.", "explain_wrong": "Try counting on from 3 with your fingers: 4, 5. Which number comes last?"},
+         "hints": ["Start with 3 in your head, then count 2 more.", "Use your fingers: put up 3, then add 2 more fingers."]},
+        {"id": "stars", "type": "answer", "prompt": "Count the stars on the sky board.",
+         "question": {"prompt": "How many stars are there? ★ ★ ★ ★ ★ ★", "options": ["5", "6", "7"], "correct": 1, "skill": "counting", "explain_correct": "Yes! There are 6 stars. Counting one by one works every time.", "explain_wrong": "Touch each star once as you count: 1, 2, 3, 4, 5, 6."},
+         "hints": ["Point to each star and say one number for each.", "Count in pairs: there are 3 pairs of stars."]}
+      ],
+      "rewards": {"xp": 30, "stars": 2, "achievement": "counting-champ"},
+      "safety": "SAFE"
+    },
+    {
+      "id": "addition-bridge",
+      "version": 1,
+      "title": "Build the Addition Bridge",
+      "world_id": "number-mountain",
+      "min_age": 8,
+      "max_age": 11,
+      "difficulty": 2,
+      "objectives": ["Add two-digit numbers", "Subtract to find what is left"],
+      "prerequisites": [],
+      "skills": ["addition", "subtraction"],
+      "stages": [
+        {"id": "blocks", "type": "answer", "prompt": "Help build the bridge with blocks from both sides.",
+         "question": {"prompt": "One side has 24 blocks and the other side has 17 blocks. How many blocks in total?", "options": ["31", "41", "51"], "correct": 1, "skill": "addition", "explain_correct": "Correct! 24 + 17 = 41. Add the tens (20 + 10 = 30) and the ones (4 + 7 = 11).", "explain_wrong": "Try adding the tens first: 20 + 10 = 30. Then add the ones: 4 + 7 = 11. Then 30 + 11 = 41."},
+         "hints": ["Split each number into tens and ones.", "Add the tens first, then the ones."]},
+        {"id": "marbles", "type": "answer", "prompt": "Mira shares some marbles with her friend.",
+         "question": {"prompt": "Mira has 36 marbles and gives away 12. How many marbles does she have left?", "options": ["14", "24", "34"], "correct": 1, "skill": "subtraction", "explain_correct": "Yes! 36 - 12 = 24.", "explain_wrong": "Take away 10 first: 36 - 10 = 26. Then take away 2 more: 26 - 2 = 24."},
+         "hints": ["Subtract the tens first.", "Count back 12 from 36 in steps of 10 and then 2."]}
+      ],
+      "rewards": {"xp": 35, "stars": 2, "achievement": "bridge-builder"},
+      "safety": "SAFE"
+    },
+    {
+      "id": "number-mountain-summit",
+      "version": 1,
+      "title": "The Summit Challenge",
+      "world_id": "number-mountain",
+      "min_age": 12,
+      "max_age": 15,
+      "difficulty": 3,
+      "objectives": ["Multiply whole numbers", "Find a fraction of a quantity"],
+      "prerequisites": [],
+      "skills": ["multiplication", "fractions"],
+      "stages": [
+        {"id": "multiply", "type": "answer", "prompt": "The path has 7 rows of 8 stones. How many stones?",
+         "question": {"prompt": "What is 7 × 8?", "options": ["54", "56", "63"], "correct": 1, "skill": "multiplication", "explain_correct": "Correct! 7 × 8 = 56.", "explain_wrong": "Use 7 × 8 = (7 × 4) × 2 = 28 × 2 = 56."},
+         "hints": ["Split 8 into 4 and 4.", "Multiply by 4 first, then double."]},
+        {"id": "fraction", "type": "answer", "prompt": "The summit trail has 20 flags. Three-quarters are blue.",
+         "question": {"prompt": "What is three-quarters of 20?", "options": ["12", "15", "16"], "correct": 1, "skill": "fractions", "explain_correct": "Yes! One quarter of 20 is 5, so three quarters is 15.", "explain_wrong": "Divide 20 into 4 equal parts: each part is 5. Three parts make 15."},
+         "hints": ["First find one quarter of 20.", "One quarter of 20 is 20 ÷ 4."]}
+      ],
+      "rewards": {"xp": 40, "stars": 3, "achievement": "summit-climber"},
+      "safety": "SAFE"
+    }
+  ],
+  "achievements": [
+    {"id": "first-steps", "name": "First Steps", "description": "Finished your first quest."},
+    {"id": "star-collector", "name": "Star Collector", "description": "Collected every star coin."},
+    {"id": "city-helper", "name": "City Helper", "description": "Helped the city shoppers and scientists."},
+    {"id": "counting-champ", "name": "Counting Champ", "description": "Counted the apples and stars."},
+    {"id": "bridge-builder", "name": "Bridge Builder", "description": "Built the addition bridge."},
+    {"id": "summit-climber", "name": "Summit Climber", "description": "Reached the top of Number Mountain."}
+  ]
+}
