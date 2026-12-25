@@ -15,7 +15,9 @@ Exit evidence: see [reports/vertical-slice-report.md](reports/vertical-slice-rep
 - Performance: code-split the Three.js bundle and measure frame time on a mid-range phone browser.
 - Security: move the parent token out of browser storage (HttpOnly cookie with CSRF protection).
 
-## Milestone 3 — Android
+## Milestone 3 — Android (in progress)
+
+Status: Capacitor project created; debug build installs and runs on an emulator, and the play screen works on it. Release build, signing and physical-device tests are still open. See [android/README.md](android/README.md) and [reports/android-milestone-report.md](reports/android-milestone-report.md).
 
 Preferred route (G-08): a Capacitor shell around the web build.
 

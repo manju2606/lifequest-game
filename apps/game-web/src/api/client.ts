@@ -1,7 +1,8 @@
 // Two token kinds, kept apart on purpose. A parent token never goes into the play screen,
 // and a child token is held only for the browser tab (sessionStorage), not across restarts.
 
-const BASE = "/api/v1";
+// Web: same-origin /api via nginx or the Vite proxy. Android: set VITE_API_BASE to the API origin.
+const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api/v1";
 const PARENT_KEY = "lq.parent";
 const CHILD_KEY = "lq.child";
 

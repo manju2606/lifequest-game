@@ -30,7 +30,7 @@ Lumi uses fixed hints and explanations from the content pack. No language model 
 
 Three.js renders the city in the browser. Reason: no Unity editor is installed on the build machine, and a browser build needs no store approval to test. Unity remains a candidate for the native Android client (see roadmap).
 
-## G-08 — Android via a native wrapper of the web app (planned)
+## G-08 — Android via a native wrapper of the web app (adopted, Capacitor 9)
 
 The plan is to wrap the web build with a native shell (Capacitor) for Android. Reason: one codebase, fastest route to a device build. The wrapper decision is revisited if the device performance targets fail on representative hardware. If they do, the Android client moves to Unity (see roadmap, decision criteria).
 
@@ -45,3 +45,7 @@ Only one API instance is planned and sign-in limiting is in-process. Redis is ad
 ## G-11 — Age band as a data field, not a code branch
 
 Visibility comes from each quest's and world's age range. Adding a band means editing content, not code.
+
+## G-12 — Android development loads the dev server over the LAN, not 10.0.2.2
+
+The Android app's WebView timed out connecting to the emulator's `10.0.2.2` alias, although the device's Chrome reached the same server. The LAN address works from the WebView. Development therefore loads the Vite dev server by a LAN address set in the environment, and `/api` goes through Vite's proxy. Release builds call the HTTPS API directly. Reason: the difference is not explained yet, and the LAN route is verified.
